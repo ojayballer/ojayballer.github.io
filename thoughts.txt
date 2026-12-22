@@ -1,0 +1,1 @@
+# One thought per line. Lines that start with # are ignored.

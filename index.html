@@ -1,592 +1,448 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Omojire Kuseju</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #fafaf9;
-            --surface: #ffffff;
-            --text-main: #1c1917;
-            --text-muted: #57534e;
-            --text-faint: #857f79;
-            --border: #e7e5e4;
-            --border-light: #f5f5f4;
-            --link: #0969da;
-            --link-hover: #054da7;
-            --mono: 'JetBrains Mono', monospace;
-            --serif: 'Newsreader', Georgia, serif;
-            --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omojire Kuseju</title>
+<meta name="description" content="Omojire Kuseju. Research on world models and long-horizon planning.">
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto;
+  max-width: 820px;
+  padding: 72px 24px 88px;
+  background: #fff;
+  color: #1a1a1a;
+  font: 17px/1.6 Charter, "Bitstream Charter", Cambria, Georgia, serif;
+}
+a { color: #1a4b8c; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+a:hover { color: #0b2a54; }
+h1, h2, h3, p, ul, figure { margin: 0; }
+h1 { font-size: 34px; line-height: 1.2; }
+h2 { margin: 60px 0 20px; font-size: 23px; line-height: 1.3; }
+h3 { font-size: 17px; line-height: 1.6; }
+ul { padding: 0; list-style: none; }
+li + li { margin-top: 6px; }
+.links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+.top .links { margin-top: 4px; }
+.top p { margin-top: 20px; font-size: 19px; line-height: 1.55; }
+#paths { position: fixed; left: 0; top: 0; z-index: -1; pointer-events: none; }
+#world { position: absolute; left: 0; top: 0; z-index: 2; width: 100%; overflow: hidden; pointer-events: none; }
+#walker, #gem { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; image-rendering: pixelated; }
+html { min-height: 100%; overflow-x: hidden; cursor: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAUCAYAAACJfM0wAAAAjElEQVR42mNkQAN8ee3/GcgAnyZVMiLzmRhoBFjQXXp3YgWKgt433/AasOHyIxjzP7LLaeZiRiq4FAU827CBgT4upjagfaqAhTG5YUu3MGaBpTtlaDok1uW4XErzdMyCntdJdTm6S+mXKkh1OS6X0tzFjIQUwHKmVEAAUS6luYuJBnx57f9JKVdo5mIAYHxUGdh8ZqsAAAAASUVORK5CYII=") 11 10, pointer; }
+h1, h2, h3, p, li, img, form, output { cursor: auto; }
+label { cursor: inherit; }
+#wish { position: absolute; left: 0; top: 0; padding: 0; line-height: 0; pointer-events: auto; cursor: pointer; }
+#wish img { cursor: pointer; image-rendering: pixelated; }
+#wish:focus-visible { outline: 2px solid #1a4b8c; outline-offset: 2px; }
+button { padding: 4px 0; border: 0; background: none; color: #1a4b8c; font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 
-        body {
-            background-color: var(--bg);
-            color: var(--text-main);
-            font-family: var(--sans);
-            font-size: 15.5px;
-            line-height: 1.68;
-            -webkit-font-smoothing: antialiased;
-            text-rendering: optimizeLegibility;
-            padding: 72px 24px 108px;
-        }
+.row { display: grid; grid-template-columns: 180px 1fr; gap: 24px; }
+.row + .row { margin-top: 22px; }
 
-        .container {
-            max-width: 740px;
-            margin: 0 auto;
-        }
+.item { margin-top: 36px; }
+.item .links { margin: 2px 0 12px; }
+.item img { display: block; width: 100%; height: auto; }
+.item .patches { max-width: 640px; }
+.last { margin-top: 72px; font-size: 23px; }
 
-        a {
-            color: var(--link);
-            text-decoration: none;
-            transition: color 0.15s ease;
-        }
-
-        a:hover {
-            color: var(--link-hover);
-            text-decoration: underline;
-        }
-
-        /* Header */
-        .profile-header {
-            display: flex;
-            align-items: flex-start;
-            gap: 28px;
-            margin-bottom: 36px;
-        }
-
-        .profile-photo {
-            width: 104px;
-            height: 104px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 1px solid var(--border);
-            flex-shrink: 0;
-        }
-
-        .profile-meta h1 {
-            font-family: var(--serif);
-            font-size: 34px;
-            font-weight: 500;
-            line-height: 1.18;
-            letter-spacing: -0.02em;
-            color: var(--text-main);
-            margin-bottom: 4px;
-        }
-
-        .profile-affil {
-            font-size: 15px;
-            color: var(--text-muted);
-            margin-bottom: 12px;
-        }
-
-        .profile-links {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 14px;
-            font-family: var(--mono);
-            font-size: 13px;
-        }
-
-        .profile-links a {
-            color: var(--text-muted);
-        }
-
-        .profile-links a:hover {
-            color: var(--text-main);
-            text-decoration: none;
-        }
-
-        /* Bio */
-        .bio-section {
-            margin-bottom: 54px;
-        }
-
-        .bio-text {
-            font-size: 15.5px;
-            line-height: 1.72;
-            color: var(--text-main);
-            margin-bottom: 14px;
-        }
-
-        .bio-text:last-child {
-            margin-bottom: 0;
-        }
-
-        /* Section Headings */
-        section {
-            margin-bottom: 58px;
-        }
-
-        .section-title {
-            font-family: var(--mono);
-            font-size: 11.5px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: var(--text-faint);
-            margin-bottom: 26px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        /* Research / Project Entries */
-        .research-list {
-            display: flex;
-            flex-direction: column;
-            gap: 40px;
-        }
-
-        .research-item {
-            display: grid;
-            grid-template-columns: 184px 1fr;
-            gap: 24px;
-            align-items: flex-start;
-        }
-
-        .research-preview {
-            width: 100%;
-            border-radius: 4px;
-            overflow: hidden;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            line-height: 0;
-        }
-
-        .research-preview img {
-            width: 100%;
-            height: 122px;
-            object-fit: cover;
-            display: block;
-        }
-
-        .dual-preview {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            background: transparent;
-            border: none;
-            overflow: visible;
-        }
-
-        .preview-figure {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .preview-frame {
-            width: 100%;
-            border-radius: 4px;
-            overflow: hidden;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            line-height: 0;
-        }
-
-        .preview-frame img {
-            width: 100%;
-            height: 96px;
-            object-fit: cover;
-            display: block;
-        }
-
-        .preview-label {
-            font-family: var(--mono);
-            font-size: 11px;
-            color: var(--text-faint);
-            line-height: 1.2;
-        }
-
-        .research-content h3 {
-            font-family: var(--serif);
-            font-size: 20px;
-            font-weight: 600;
-            line-height: 1.3;
-            color: var(--text-main);
-            margin-bottom: 4px;
-        }
-
-        .research-links {
-            font-family: var(--mono);
-            font-size: 12.5px;
-            margin-bottom: 10px;
-            display: flex;
-            gap: 10px;
-        }
-
-        .research-links a {
-            color: var(--link);
-        }
-
-        .research-desc {
-            font-size: 14.5px;
-            line-height: 1.64;
-            color: var(--text-muted);
-        }
-
-        /* Writing */
-        .article-table {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .article-row {
-            padding: 9px 0;
-            border-bottom: 1px solid var(--border-light);
-        }
-
-        .article-row:last-child {
-            border-bottom: none;
-        }
-
-        .article-title {
-            font-size: 15px;
-            color: var(--text-main);
-        }
-
-        .article-title:hover {
-            color: var(--link);
-            text-decoration: underline;
-        }
-
-        /* Teaching */
-        .teaching-list {
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-        }
-
-        .teaching-item {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .teaching-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-        }
-
-        .teaching-role {
-            font-weight: 600;
-            font-size: 15.5px;
-            color: var(--text-main);
-        }
-
-        .teaching-period {
-            font-family: var(--mono);
-            font-size: 12.5px;
-            color: var(--text-faint);
-        }
-
-        .teaching-org {
-            font-size: 13.5px;
-            color: var(--text-muted);
-            margin-bottom: 4px;
-        }
-
-        .teaching-desc {
-            font-size: 14.5px;
-            line-height: 1.6;
-            color: var(--text-muted);
-        }
-
-        /* Systems / Engineering */
-        .systems-item {
-            font-size: 14.5px;
-            line-height: 1.62;
-            color: var(--text-muted);
-            margin-bottom: 14px;
-        }
-
-        .systems-item:last-child {
-            margin-bottom: 0;
-        }
-
-        .systems-title {
-            font-weight: 600;
-            color: var(--text-main);
-            font-family: var(--mono);
-            font-size: 13.5px;
-        }
-
-        .systems-links {
-            font-family: var(--mono);
-            font-size: 12px;
-            margin-right: 6px;
-        }
-
-        /* Footer */
-        footer {
-            margin-top: 72px;
-            padding-top: 24px;
-            border-top: 1px solid var(--border);
-            font-family: var(--mono);
-            font-size: 12px;
-            color: var(--text-faint);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        @media (max-width: 680px) {
-            body {
-                padding: 44px 18px 72px;
-            }
-
-            .profile-header {
-                flex-direction: column;
-                gap: 18px;
-            }
-
-            .research-item {
-                grid-template-columns: 1fr;
-                gap: 14px;
-            }
-
-            .research-preview img {
-                height: 160px;
-            }
-
-            .dual-preview {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 12px;
-            }
-
-            .dual-preview .preview-frame img {
-                height: 110px;
-            }
-
-            .teaching-top {
-                flex-direction: column;
-                gap: 2px;
-            }
-        }
-    </style>
+@media (max-width: 700px) {
+  body { padding: 40px 20px 56px; }
+  .top p { font-size: 18px; }
+  h2 { margin-top: 48px; }
+  .row { grid-template-columns: 1fr; gap: 2px; }
+  .links a { padding: 4px 0; }
+}
+.eq { display: flex; align-items: baseline; gap: 10px; font-size: 28px; line-height: 1.5; }
+.eq label, .eq span { flex: none; min-width: 84px; }
+.eq input { flex: 1; min-width: 0; max-width: 440px; padding: 0 0 2px; border: 0; border-bottom: 1px solid #aaa; border-radius: 0; background: none; color: inherit; font: inherit; caret-color: #1a4b8c; }
+.eq input:focus { outline: 0; border-bottom: 2px solid #1a4b8c; padding-bottom: 1px; }
+.slope { color: #1a4b8c; }
+.eq output { min-height: 42px; }
+.eq output.off { color: #777; font-size: 18px; }
+.eq sup { font-size: .65em; line-height: 0; }
+#curve { display: block; width: 100%; height: 380px; margin: 14px 0 0; cursor: crosshair; touch-action: pan-y; }
+.hint { color: #555; font-size: 15px; }
+.hint button { padding: 0; border: 0; background: none; color: #1a4b8c; font: inherit; text-decoration: underline; cursor: pointer; }
+@media (max-width: 600px) { .eq { font-size: 21px; gap: 8px; } .eq label, .eq span { min-width: 62px; } #curve { height: 260px; } }
+#thoughts ul { margin-top: 44px; }
+#thoughts li { max-width: 520px; margin: 0 0 30px; font-size: 21px; line-height: 1.4; overflow-wrap: anywhere; }
+#thoughts li:nth-child(3n+2) { margin-left: 32%; }
+#thoughts li:nth-child(3n) { margin-left: 14%; }
+@media (max-width: 600px) { #thoughts li:nth-child(n) { margin-left: 0; } #thoughts li:nth-child(even) { margin-left: 12%; } }
+</style>
 </head>
 <body>
+<canvas id="paths" aria-hidden="true"></canvas>
+<div id="world"><img id="gem" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAKCAYAAABi8KSDAAAAjElEQVR42o2RIRLCMBBF33aqEFHcoIbTBYFJThAMojlJTsAlEKgaRE1RmQG7GCIKk7bP7tu/82eFL8YGpUKOXgDaIg69A+DyfM/EdHsAaI5eZIMIwJgSsnT+lxZg6N1iaklucvTSHc+c9rtq4pgSOXppStvaQhH/BsYGnVTVTS89XO+62sfYsE1ce9AHLR9MaGoNvZoAAAAASUVORK5CYII=" width="22" height="20" alt="" hidden>
+<img id="walker" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAQCAYAAAAiYZ4HAAABhGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kT1Iw0AcxV9TtSoVQSuIOGSoThZERRy1CkWoEGqFVh1MLv2CJg1Jiouj4Fpw8GOx6uDirKuDqyAIfoC4uTkpukiJ/0sKLWI9OO7Hu3uPu3eAUC0yzWobBzTdNhOxqJhKr4qBV/jRhQF0oE9mljEnSXG0HF/38PH1LsKzWp/7c/SoGYsBPpF4lhmmTbxBPL1pG5z3iUMsL6vE58RjJl2Q+JHrisdvnHMuCzwzZCYT88QhYjHXxEoTs7ypEU8Rh1VNp3wh5bHKeYuzViyz+j35C4MZfWWZ6zSHEcMiliBBhIIyCijCRoRWnRQLCdqPtvAPuX6JXAq5CmDkWEAJGmTXD/4Hv7u1spMTXlIwCrS/OM7HCBDYBWoVx/k+dpzaCeB/Bq70hr9UBWY+Sa80tPAR0LsNXFw3NGUPuNwBBp8M2ZRdyU9TyGaB9zP6pjTQfwt0r3m91fdx+gAkqav4DXBwCIzmKHu9xbs7m3v790y9vx/7GnJ3OxwOuAAAAQJJREFUeNpjZEADobZq/5H5qw/fYkTmM6Jr+HRj3/+35zcxMDAwMNx79o7BuXgRihomBhIBhgY+DSdGXKajOKn+3A242+devMHAwMDAkKyvwcDAwMAwfdEShlcTWhjhGurP3fgPU4QL/Lp4huHVhBZGJpjiXxfPwE3EBtj0TRjECmr+MyHrRleUrK/B8OviGYYniQGMMMNIDiUWZLcLz8hnKEOWPc7AEPjwFcNM5GC9ZsnHcNL8CwMDAwODibMfimnI/GKuZwwnzb8wsMDCHAauPnyF0IDmnHvP3jGwwCIKGczceZ6RgYGBIT6J4T96hFKeNAiGEjKnf8pEBnx8BgYGBgBCoVu9HISZcAAAAABJRU5ErkJggg==" width="30" height="40" alt=""><button id="wish" type="button" aria-label="Give it a diamond" hidden><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAVCAYAAACkCdXRAAAA2UlEQVR42mNkQAM2Njb/GYgER44cYUTmM6IbcvjwYWLNYrC1tcU01MbG5j8lAOYQJgYqAkYbG5v/2LzGn9+BU9PHiRVYvcyCTTF/fgfDXaiG3jffUOQ2XH7EwJ/fgdVAJlINYmBgYJAKCMDqcqwuU8bjRXwAq2F3J1bgdBUMPNuwgbA3P06sYFDO72AoFuHC6YJnGzYQF2aEDMRlEN50hs1AfAYRlfr58tr/a+y7/p8vr52oXECUgVTLTni9RqtSg5Ga5RlVASM2F5FrI0oEkBJeBA2DBSi5AAAwLBswEp+PHAAAAABJRU5ErkJggg==" width="38" height="42" alt=""></button></div>
 
-    <div class="container">
+<header class="top">
+  <div>
+    <h1>Omojire Kuseju</h1>
+    <nav class="links" aria-label="Profiles">
+      <a href="https://github.com/ojayballer">GitHub</a>
+      <a href="https://x.com/ojbaby_11">X</a>
+      <a href="https://linkedin.com/in/omojire-kuseju-159159357">LinkedIn</a>
+      <a href="https://ojayballer.github.io/omojire-blog/">Blog</a>
+    </nav>
+    <p>I work on world models and model-based reinforcement learning. My long-term goal is to make world models useful in the real world, and for that they have to stay accurate through a long task.</p>
+    <p>Right now I am studying why planning with a learned model breaks down over long horizons.</p>
+  </div>
+</header>
 
-        <header class="profile-header">
-            <img class="profile-photo" src="images/profile.jpg" alt="Omojire Kuseju" onerror="this.style.display='none'">
-            <div class="profile-meta">
-                <h1>Omojire Kuseju</h1>
-                <p class="profile-affil">Computer Science, University of Lagos</p>
-                <div class="profile-links">
-                    <a href="https://github.com/ojayballer" target="_blank">[github]</a>
-                    <a href="https://x.com/ojbaby_11" target="_blank">[x / twitter]</a>
-                    <a href="https://linkedin.com/in/omojire-kuseju-159159357" target="_blank">[linkedin]</a>
-                </div>
-            </div>
-        </header>
+<main>
+<section>
+  <h2>Research</h2>
+  <div class="row">
+    <h3>Long-horizon prediction</h3>
+    <p>How prediction errors build up over long rollouts, and how to train models that stay accurate for a whole task.</p>
+  </div>
+  <div class="row">
+    <h3>Planning</h3>
+    <p>Which model errors affect the decisions an agent makes when it plans.</p>
+  </div>
+  <div class="row">
+    <h3>Trust and uncertainty</h3>
+    <p>When an agent should trust its world model, and how to use uncertainty to decide that.</p>
+  </div>
+  <div class="row">
+    <h3>General intelligence</h3>
+    <p>The components an intelligent agent needs, and whether they can sit in one system or need several systems working together. This includes drives such as energy, safety and curiosity.</p>
+  </div>
+</section>
 
-        <section class="bio-section">
-            <p class="bio-text">
-                I am an undergraduate researcher in Computer Science focused on machine intelligence. My work centers on world models and representation learning.
-            </p>
-            <p class="bio-text">
-                I study how autonomous agents build internal models of their environments to plan and act. My goal is to understand intelligence from first principles, exploring the scalable learning dynamics that allow systems to generalize and discover complex behavior.
-            </p>
-        </section>
+<section>
+  <h2>Writing</h2>
+  <div class="row">
+    <h3>World models</h3>
+    <ul>
+      <li><a href="https://ojayballer.github.io/omojire-blog/world-models.html">World Models: The Start of Something New</a></li>
+      <li><a href="https://ojayballer.github.io/omojire-blog/planet.html">Trying to Understand PlaNet: From World Models to Online Planning</a></li>
+      <li><a href="https://ojayballer.github.io/omojire-blog/dreamer.html">Dreamer: Learning From Futures That Never Happened</a></li>
+      <li><a href="https://ojayballer.github.io/omojire-blog/dreamerv2.html">DreamerV2: The Dream That Beat Atari</a></li>
+      <li><a href="https://ojayballer.github.io/omojire-blog/dreamerv3.html">Beyond Imagination: 15 Steps Ahead of Reality</a></li>
+    </ul>
+  </div>
+  <div class="row">
+    <h3>Generative models</h3>
+    <ul>
+      <li><a href="https://ojayballer.github.io/omojire-blog/sg3x.html">sg3x: Building an Alias-Free GAN from the Paper Up</a></li>
+      <li><a href="https://ojayballer.github.io/omojire-blog/vae.html">Convolutional Beta VAE from Scratch in JAX</a></li>
+    </ul>
+  </div>
+</section>
 
-        <section>
-            <div class="section-title">Selected Research and Implementations</div>
-            <div class="research-list">
+<section>
+  <h2>Built from scratch in JAX, for fun</h2>
 
-                <!-- DreamerV3 -->
-                <div class="research-item">
-                    <div class="research-preview dual-preview">
-                        <div class="preview-figure">
-                            <div class="preview-frame">
-                                <img src="images/crafter_sharp.gif" alt="Crafter rollout" loading="lazy">
-                            </div>
-                            <span class="preview-label">crafter</span>
-                        </div>
-                        <div class="preview-figure">
-                            <div class="preview-frame">
-                                <img src="images/dreamerv3.gif" alt="MinAtar Breakout rollout" loading="lazy">
-                            </div>
-                            <span class="preview-label">minatar breakout</span>
-                        </div>
-                    </div>
-                    <div class="research-content">
-                        <h3>DreamerV3 from Scratch in Pure JAX</h3>
-                        <div class="research-links">
-                            <a href="https://github.com/ojayballer/BeyondImagination" target="_blank">[code]</a>
-                            <a href="https://ojayballer.github.io/omojire-blog/dreamerv3.html" target="_blank">[research notes]</a>
-                        </div>
-                        <p class="research-desc">
-                            A from-scratch implementation of DreamerV3 (Hafner et al., Nature 2025) sized to the 50M parameter configuration. Engineered to directly reproduce the paper's core stability mechanisms, including decoupling gradient scale from environment rewards via 255-bin symlog two-hot distributions and preventing categorical collapse with unimix policy regularization. Evaluated across open-world exploration in Crafter and fast visual control on MinAtar Breakout, where it reaches a 14.76 mean return in 300,000 environment steps. Investigated recurrent state decay across imagined rollouts, exploring gate initialization offsets to improve temporal retention.
-                        </p>
-                    </div>
-                </div>
+  <div class="item">
+    <h3>DreamerV3</h3>
+    <p>An agent that learns to play games by imagining what happens next.</p>
+    <div class="links"><a href="https://github.com/ojayballer/BeyondImagination">Code</a><a href="https://ojayballer.github.io/omojire-blog/dreamerv3.html">Notes</a></div>
+    <img src="images/crafter.png" width="1520" height="720" loading="lazy" alt="The Crafter game world in daylight, with the player in a field of grass, trees and cows, and stone, lava and water at the edges">
+  </div>
 
-                <!-- StyleGAN3 -->
-                <div class="research-item">
-                    <div class="research-preview">
-                        <img src="images/sg3x.gif" alt="sg3x generated cats" loading="lazy">
-                    </div>
-                    <div class="research-content">
-                        <h3>sg3x (Alias-Free GAN from the Paper Up)</h3>
-                        <div class="research-links">
-                            <a href="https://github.com/ojayballer/sg3x" target="_blank">[code]</a>
-                            <a href="https://ojayballer.github.io/omojire-blog/sg3x.html" target="_blank">[writeup]</a>
-                        </div>
-                        <p class="research-desc">
-                            A complete from-paper implementation of StyleGAN3-T in JAX, Flax NNX, and Optax, addressing the alias-free continuous signal representation problem. Eliminates internal texture sticking by wrapping synthesis layers in an upsample, filter, activate, filter, downsample pipeline with custom Kaiser sinc lowpass filters computed analytically per layer. Shows that without Adaptive Discriminator Augmentation (ADA), the discriminator memorizes small image distributions within 1,000 steps, starving generator gradients. Trained on 2,000 AFHQv2 cat images on a TPU v5e-8 for 46,000 steps with bfloat16 mixed precision, maintaining training stability without mode collapse.
-                        </p>
-                    </div>
-                </div>
+  <div class="item">
+    <h3>sg3x</h3>
+    <p>A StyleGAN3 that studies cat photos like these and makes up new cats.</p>
+    <div class="links"><a href="https://github.com/ojayballer/sg3x">Code</a><a href="https://ojayballer.github.io/omojire-blog/sg3x.html">Notes</a></div>
+    <img src="images/eyes.jpg" width="1540" height="610" loading="lazy" alt="Close-ups of the eyes of four cats">
+  </div>
 
-                <!-- vitrax -->
-                <div class="research-item">
-                    <div class="research-preview">
-                        <img src="images/vitrax.png" alt="vitrax attention" loading="lazy">
-                    </div>
-                    <div class="research-content">
-                        <h3>vitrax (Vision Transformer from First Principles)</h3>
-                        <div class="research-links">
-                            <a href="https://github.com/ojayballer/vitrax" target="_blank">[code]</a>
-                        </div>
-                        <p class="research-desc">
-                            An implementation of the Vision Transformer built exclusively with jax.numpy, bypassing automatic differentiation to code the backward pass through multi-head self-attention, layer normalization, and linear projections entirely by hand. Every analytical gradient was numerically verified against finite differences to 1e-11 precision. Evaluates sample efficiency and the lack of spatial inductive bias in pure self-attention on Tiny ImageNet across 200 classes without pre-trained checkpoints.
-                        </p>
-                    </div>
-                </div>
+  <div class="item">
+    <h3>vitrax</h3>
+    <p>A Vision Transformer. It cuts a picture into patches and works out what is in it.</p>
+    <div class="links"><a href="https://github.com/ojayballer/vitrax">Code</a></div>
+    <img class="patches" src="images/patches.jpg" width="1006" height="473" loading="lazy" alt="A photo of an orange dahlia, and the same photo cut into a grid of 64 patches">
+  </div>
 
-                <!-- derivax -->
-                <div class="research-item">
-                    <div class="research-preview">
-                        <img src="images/derivax.png" alt="derivax" loading="lazy">
-                    </div>
-                    <div class="research-content">
-                        <h3>derivax (Sequence-to-Sequence for Symbolic Calculus)</h3>
-                        <div class="research-links">
-                            <a href="https://github.com/ojayballer/derivax" target="_blank">[code]</a>
-                        </div>
-                        <p class="research-desc">
-                            An encoder-decoder Transformer built in jax.numpy to investigate symbolic rule induction in autoregressive sequence models. Formulating polynomial calculus as character-level sequence-to-sequence translation, the model achieves 100% accuracy on linear polynomials and 70.3% on quadratic expressions over 100,000 pairs. Error analysis shows that attention heads learn symbolic differentiation rules cleanly, while errors on higher-degree polynomials stem from multi-digit character arithmetic under autoregressive generation.
-                        </p>
-                    </div>
-                </div>
+  <div class="item">
+    <h3>derivax</h3>
+    <p>A Transformer that picked up the rules of differentiation from examples.</p>
+    <div class="links"><a href="https://github.com/ojayballer/derivax">Code</a></div>
+    <form class="calc" onsubmit="return false">
+      <div class="eq"><label for="poly">f(x) =</label><input id="poly" type="text" value="-3x³ + 4x² - 4" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="eq slope"><span>f′(x) =</span><output id="deriv" for="poly"></output></div>
+      <canvas id="curve" role="img" aria-label="The curve of the polynomial, drawn by its tangent lines"></canvas>
+      <p class="hint">Type your own, or <button id="another" type="button">try another</button>.</p>
+    </form>
+  </div>
+</section>
 
-            </div>
-        </section>
+<section id="thoughts">
+  <p class="last"><a href="mailto:omojiremurewa@gmail.com?subject=A%20thought">Send me a thought</a></p>
+  <p class="hint">I share some of them here, without names.</p>
+  <ul></ul>
+</section>
+</main>
 
-        <section>
-            <div class="section-title">Writing and Research Notes</div>
-            <div class="article-table">
-                <div class="article-row">
-                    <a href="https://ojayballer.github.io/omojire-blog/dreamerv3.html" target="_blank" class="article-title">
-                        Beyond Imagination (DreamerV3 from Scratch)
-                    </a>
-                </div>
-                <div class="article-row">
-                    <a href="https://ojayballer.github.io/omojire-blog/dreamerv2.html" target="_blank" class="article-title">
-                        Mastering Atari with Discrete World Models (DreamerV2)
-                    </a>
-                </div>
-                <div class="article-row">
-                    <a href="https://ojayballer.github.io/omojire-blog/dreamer.html" target="_blank" class="article-title">
-                        Dream to Control (Learning Behaviors by Latent Imagination)
-                    </a>
-                </div>
-                <div class="article-row">
-                    <a href="https://ojayballer.github.io/omojire-blog/planet.html" target="_blank" class="article-title">
-                        Deep Planning Network (PlaNet Walkthrough)
-                    </a>
-                </div>
-                <div class="article-row">
-                    <a href="https://ojayballer.github.io/omojire-blog/world-models.html" target="_blank" class="article-title">
-                        Recurrent World Models (Ha and Schmidhuber Walkthrough)
-                    </a>
-                </div>
-                <div class="article-row">
-                    <a href="https://ojayballer.github.io/omojire-blog/sg3x.html" target="_blank" class="article-title">
-                        Building an Alias-Free GAN from the Paper Up (StyleGAN3)
-                    </a>
-                </div>
-                <div class="article-row">
-                    <a href="https://ojayballer.github.io/omojire-blog/vae.html" target="_blank" class="article-title">
-                        Convolutional Beta-VAE from Scratch in JAX
-                    </a>
-                </div>
-            </div>
-        </section>
+<script>
+(function () {
+  // The page is a small world. The Crafter character plans its way through the white space, around the text.
+  var root = document.documentElement, canvas = document.getElementById('paths'), g = canvas.getContext('2d');
+  var gem = document.getElementById('gem'), man = document.getElementById('walker'), wish = document.getElementById('wish'), FAR = 900;
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches, GAP = 14, REACH = 33, CELL = 4;
+  var left, W, H, cols, mask, nodes, links, grid, gw, cost, from, order = [], me, goal = null, path = [], running = false, last = 0, since = 0, pace = 150, treasure = false, prints = [], walked = 0, foot = 1, timer, facing = 1;
 
-        <section>
-            <div class="section-title">Teaching and Academic Leadership</div>
-            <div class="teaching-list">
-                <div class="teaching-item">
-                    <div class="teaching-top">
-                        <span class="teaching-role">Undergraduate Mentor</span>
-                        <span class="teaching-period">2026</span>
-                    </div>
-                    <div class="teaching-org">Department of Computer Science, University of Lagos</div>
-                    <p class="teaching-desc">
-                        Mentored final-year students on machine learning fundamentals and transformers, advising on model architectures, training dynamics, and empirical evaluation for their degree theses.
-                    </p>
-                </div>
-                <div class="teaching-item">
-                    <div class="teaching-top">
-                        <span class="teaching-role">Lead Instructor, Machine Learning Track</span>
-                        <span class="teaching-period">2025 - 2026</span>
-                    </div>
-                    <div class="teaching-org">Departmental Upskilling Program, University of Lagos</div>
-                    <p class="teaching-desc">
-                        Appointed by cohort peers to design and lead the machine learning curriculum for coursemates, delivering hands-on lectures on optimization, deep learning foundations, and modern implementations.
-                    </p>
-                </div>
-                <div class="teaching-item">
-                    <div class="teaching-top">
-                        <span class="teaching-role">Co-Lead, ML and AI Track</span>
-                        <span class="teaching-period">2026</span>
-                    </div>
-                    <div class="teaching-org">Consulting Club of Lagos</div>
-                    <p class="teaching-desc">
-                        Co-led the machine learning and artificial intelligence curriculum for club members, delivering technical workshops including sessions on AI ethics and responsible deployment.
-                    </p>
-                </div>
-            </div>
-        </section>
+  function solid(x, y) { return x < 3 || y < 3 || x > W - 3 || y > H - 3 || mask[(y / CELL | 0) * cols + (x / CELL | 0)] === 1; }
+  function clear(a, b, c, d) { for (var i = 1, n = Math.ceil(Math.hypot(c - a, d - b) / 4); i < n; i++) if (solid(a + (c - a) * i / n, b + (d - b) * i / n)) return false; return true; }
+  function near(x, y, r, visit) {
+    var a = Math.max(0, (x - r) / REACH | 0), b = Math.min(gw - 1, (x + r) / REACH | 0), c = Math.max(0, (y - r) / REACH | 0), d = (y + r) / REACH | 0;
+    for (var j = c; j <= d; j++) for (var i = a; i <= b; i++) { var l = grid[j * gw + i]; if (l) for (var k = 0; k < l.length; k++) { var v = l[k], q = Math.hypot(nodes[v][0] - x, nodes[v][1] - y); if (q <= r) visit(v, q); } }
+  }
+  function nearest(x, y) { var b = -1, s = 1e9; for (var i = 0; i < nodes.length; i++) { var d = Math.hypot(nodes[i][0] - x, nodes[i][1] - y); if (links[i].length > 4 && d < s) { s = d; b = i; } } return b < 0 ? [x, y] : nodes[b].slice(); }
 
-        <section>
-            <div class="section-title">Systems and Engineering</div>
-            <div class="systems-item">
-                <span class="systems-title">TraceLens</span>
-                <span class="systems-links">
-                    <a href="https://github.com/ojayballer/TraceLens" target="_blank">[code]</a>
-                </span>
-                Document fraud and tampering verification pipeline for accounts payable. Combines Error Level Analysis (ELA) with fine-tuned EfficientNet-B3 on synthetic JPEG compression artifacts and ResNet-50 perceptual hashing for duplicate detection with automated payment verification. Built for Squad Hackathon.
-            </div>
-            <div class="systems-item">
-                <span class="systems-title">ECHOLOCK</span>
-                <span class="systems-links">
-                    <a href="https://github.com/ojayballer/ECHOLOCK" target="_blank">[code]</a>
-                    <a href="https://youtu.be/kLEeSNlmpAI" target="_blank">[video]</a>
-                </span>
-                Decentralized phishing detection system using federated learning and Redis Pub/Sub for privacy-preserving threat intelligence sharing across distributed nodes. Built for Cyber AI Hackathon.
-            </div>
-        </section>
+  function build() {
+    var view = root.clientWidth, old = left; W = Math.min(view, 1120); left = (view - W) / 2; H = Math.ceil(document.body.getBoundingClientRect().height);
+    document.getElementById('world').style.height = H + 'px'; cols = Math.ceil(W / CELL) + 1; mask = new Uint8Array(cols * (Math.ceil(H / CELL) + 1));
+    function block(r) {
+      if (r.width < 2) return; var x0 = Math.max(0, Math.floor((r.left - left - 4) / CELL)), x1 = Math.min(cols - 1, Math.floor((r.right - left + 4) / CELL)), y0 = Math.max(0, Math.floor((r.top + scrollY - 4) / CELL)), y1 = Math.floor((r.bottom + scrollY + 3) / CELL);
+      for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) mask[y * cols + x] = 1;
+    }
+    document.querySelectorAll('h1,h2,h3,p,li,.links a,.eq label,.eq span,.eq output').forEach(function (e) {
+      var r = document.createRange(), box = e.getBoundingClientRect(); r.selectNodeContents(e);
+      Array.prototype.forEach.call(r.getClientRects(), function (q) { block(q); });
+      if (e.tagName === 'P') { var w = 0; Array.prototype.forEach.call(r.getClientRects(), function (q) { w = Math.max(w, q.right); }); block({ left: box.left, right: Math.min(w, box.right), top: box.top, bottom: box.bottom - 2, width: 9 }); }
+    });
+    document.querySelectorAll('main img, .item img, .eq input, #curve').forEach(function (e) { block(e.getBoundingClientRect()); });
+    var seed = 11, i; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    nodes = []; links = []; grid = {}; gw = Math.ceil(W / REACH) + 1;
+    for (var y = GAP / 2; y < H; y += GAP) for (var x = GAP / 2; x < W; x += GAP) for (i = 0; i < 3; i++) {
+      var a = x + (rnd() - 0.5) * GAP * 0.95, b = y + (rnd() - 0.5) * GAP * 0.95;
+      if (!solid(a, b)) { var c = (b / REACH | 0) * gw + (a / REACH | 0); (grid[c] = grid[c] || []).push(nodes.length); nodes.push([a, b]); break; }
+    }
+    nodes.forEach(function (p, i) { var l = []; near(p[0], p[1], REACH, function (v, d) { if (v !== i && clear(p[0], p[1], nodes[v][0], nodes[v][1])) l.push(v, d); }); links.push(l); });
+    if (me) { me = nearest(me[0] + (old - left), me[1]); if (goal) goal = nearest(goal[0] + (old - left), goal[1]); }
+  }
 
-        <footer>
-            <span>Omojire Kuseju</span>
-        </footer>
+  function search() {
+    var far = FAR, n = nodes.length, heap = [], done = new Uint8Array(n), i, k;
+    cost = new Float32Array(n).fill(1e9); from = new Int32Array(n).fill(-2); order = []; path = [];
+    function push(c, v) { var i = heap.length, p; heap.push(0); while (i && heap[p = (i - 1) >> 1][0] > c) { heap[i] = heap[p]; i = p; } heap[i] = [c, v]; }
+    function pop() {
+      var top = heap[0], e = heap.pop(), i = 0, c, m = heap.length; if (!m) return top;
+      while ((c = 2 * i + 1) < m) { if (c + 1 < m && heap[c + 1][0] < heap[c][0]) c++; if (heap[c][0] >= e[0]) break; heap[i] = heap[c]; i = c; }
+      heap[i] = e; return top;
+    }
+    near(me[0], me[1], REACH * 1.2, function (v, d) { if (d <= far && clear(me[0], me[1], nodes[v][0], nodes[v][1])) { cost[v] = d; from[v] = -1; push(d, v); } });
+    while (heap.length) {
+      var t = pop(), v = t[1]; if (done[v]) continue; done[v] = 1; order.push(v);
+      for (k = 0; k < links[v].length; k += 2) { var u = links[v][k], c = t[0] + links[v][k + 1]; if (c < cost[u] && c <= far) { cost[u] = c; from[u] = v; push(c, u); } }
+    }
+    if (!goal) return;
+    var gap = Math.hypot(goal[0] - me[0], goal[1] - me[1]), best = -2, score = gap, hit = false;
+    if (gap < REACH && clear(me[0], me[1], goal[0], goal[1])) { path = [goal]; return; }
+    order.forEach(function (v) {
+      var d = Math.hypot(goal[0] - nodes[v][0], goal[1] - nodes[v][1]);
+      if (d < 1) { hit = true; best = v; } else if (!hit && d + cost[v] * 0.02 < score) { score = d + cost[v] * 0.02; best = v; }
+    });
+    for (; best >= 0; best = from[best]) path.unshift(nodes[best]);
+  }
 
-    </div>
+  // Two pixel footprints per stride, fading behind it.
+  function step(x, y) {
+    walked += Math.hypot(x, y); if (walked < 15) return; walked = 0; foot = -foot;
+    var a = Math.atan2(y, x); prints.push({ x: me[0] - Math.sin(a) * 5 * foot, y: me[1] + 17 + Math.cos(a) * 3 * foot, a: a, t: last });
+  }
+  function draw() {
+    var w = root.clientWidth, h = window.innerHeight, k = Math.min(2, window.devicePixelRatio || 1);
+    if (canvas.width !== Math.round(w * k) || canvas.height !== Math.round(h * k)) { canvas.width = Math.round(w * k); canvas.height = Math.round(h * k); canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; }
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h);
+    prints = prints.filter(function (p) { return last - p.t < 5000; });
+    prints.forEach(function (p) {
+      g.save(); g.translate(left + p.x, p.y - scrollY); g.rotate(p.a); g.globalAlpha = 0.6 * (1 - (last - p.t) / 5000); g.fillStyle = '#5b4636';
+      g.fillRect(-1, -2, 5, 4); g.fillRect(-5, -1.5, 3, 3); g.restore();
+    });
+    place(man, me, running && path.length ? Math.abs(Math.sin(last / 90)) * 3 : 0, facing); man.className = path.length ? '' : 'rest';
+    ask(); gem.hidden = !treasure; if (treasure) place(gem, goal, 0, 1);
+  }
+  function place(e, p, hop, f) { e.style.transform = 'translate(' + (left + p[0] - e.width / 2) + 'px,' + (p[1] - e.height / 2 - hop) + 'px) scaleX(' + f + ')'; }
 
+  function room(p) {
+    var best; [[12, 1], [-50, -1]].forEach(function (o) {
+      var x = p[0] + o[0], y = p[1] - 60, n = 0; for (var i = 0; i < 38; i += 4) for (var j = 0; j < 42; j += 4) if (solid(x + i, y + j)) n++;
+      if (!best || n < best[3]) best = [x, y, o[1], n];
+    });
+    return best;
+  }
+  // While it rests, a thought bubble shows what it wants, on whichever side has room.
+  function ask() {
+    wish.hidden = !!goal; if (wish.hidden) return;
+    var spot = room(me); if (spot[3] > 40) { wish.hidden = true; return; }
+    wish.style.transform = 'translate(' + (left + spot[0]) + 'px,' + Math.max(0, spot[1]) + 'px)'; wish.firstChild.style.transform = 'scaleX(' + spot[2] + ')';
+  }
+  // Somewhere on screen that takes a real walk to reach.
+  function somewhere() {
+    var far = 0, pick = -1; search();
+    for (var i = 0; i < 150; i++) { var v = order[Math.random() * order.length | 0], y = v === undefined ? -1 : nodes[v][1] - scrollY; if (y > 40 && y < innerHeight - 40 && links[v].length > 4 && cost[v] > far && cost[v] < 760 && room(nodes[v])[3] < 12) { far = cost[v]; pick = v; } }
+    return pick < 0 ? nearest(W / 2, scrollY + innerHeight / 2) : nodes[pick].slice();
+  }
+
+  function move(dist) {
+    while (dist > 0 && path.length) {
+      while (path.length > 1 && Math.hypot(path[1][0] - me[0], path[1][1] - me[1]) < 50 && clear(me[0], me[1], path[1][0], path[1][1])) path.shift();
+      var p = path[0], d = Math.hypot(p[0] - me[0], p[1] - me[1]), s = Math.min(1, dist / (d || 1));
+      if (Math.abs(p[0] - me[0]) > 2) facing = p[0] < me[0] ? -1 : 1;
+      step((p[0] - me[0]) * s, (p[1] - me[1]) * s); me = [me[0] + (p[0] - me[0]) * s, me[1] + (p[1] - me[1]) * s]; dist -= Math.max(d * s, 0.01); if (s === 1) path.shift();
+    }
+  }
+  function loop(t) {
+    if (!running) return;
+    if (!last || t - last > 28) {
+      var dt = last ? Math.min(0.06, (t - last) / 1000) : 0; last = t; since += dt;
+      move(pace * dt);
+      if (goal && Math.hypot(goal[0] - me[0], goal[1] - me[1]) < 2) { goal = null; treasure = false; path = []; search(); }
+      else if (goal && (since > 0.09 || !path.length)) { search(); since = 0; }
+      draw();
+      if (!path.length && !prints.length) { running = false; return; }
+    }
+    requestAnimationFrame(loop);
+  }
+  function send(p, prize) {
+    goal = p; treasure = prize; pace = Math.max(150, Math.hypot(p[0] - me[0], p[1] - me[1]) / 3); search();
+    if (still) { me = p.slice(); goal = null; treasure = false; path = []; search(); draw(); return; }
+    draw(); wake();
+  }
+  function wake() { if (!running) { running = true; last = 0; since = 0; requestAnimationFrame(loop); } }
+
+  wish.addEventListener('click', function () { send(somewhere(), true); });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('a,button,input,label,#curve') || String(getSelection())) return;
+    send(nearest(e.clientX - left, e.clientY + scrollY), true);
+  });
+  // It comes along when you scroll.
+  addEventListener('scroll', function () {
+    draw(); clearTimeout(timer);
+    timer = setTimeout(function () {
+      var y = me[1] - scrollY, h = innerHeight; if (still || treasure || (y > 40 && y < h - 40)) return;
+      send(nearest(W - 60, Math.min(H - 60, scrollY + h * 0.45)), false);
+    }, 350);
+  }, { passive: true });
+  function rebuild() { build(); search(); draw(); }
+  var wide = 0, tall = 0;
+  if (window.ResizeObserver) new ResizeObserver(function () {
+    clearTimeout(rebuild.t); rebuild.t = setTimeout(function () { var h = Math.round(document.body.getBoundingClientRect().height); if (root.clientWidth !== wide || Math.abs(h - tall) > 3) { wide = root.clientWidth; tall = h; rebuild(); } }, 150);
+  }).observe(document.body);
+  addEventListener('resize', function () { draw(); });
+
+  build(); wide = root.clientWidth; tall = Math.round(document.body.getBoundingClientRect().height);
+  var name = document.createRange(); name.selectNodeContents(document.querySelector('h1')); var at = name.getBoundingClientRect();
+  me = nearest(at.right - left + 40, at.top + scrollY + at.height / 2);
+  search(); draw();
+})();
+
+(function () {
+  var input = document.getElementById('poly'), out = document.getElementById('deriv'), canvas = document.getElementById('curve'), g = canvas.getContext('2d');
+  var SUP = '\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079', LINES = 80, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var more = ['x^3 - 3x', 'x^4 - 4x^2 + 1', 'x^2 - 5x - 1', '-x^3 + 6x', 'x^5 - 5x^3 + 4x', '-x^4 + 3x^2 + x'], turn = 0;
+  var f = {}, d = {}, view, at = 0.36, shown = 1, run = 0;
+
+  function parse(text) {
+    text = text.replace(/[\u2070\u00b9\u00b2\u00b3\u2074-\u2079]+/g, function (m) { return '^' + m.split('').map(function (c) { return SUP.indexOf(c); }).join(''); });
+    text = text.replace(/\s|\*/g, '').replace(/[\u2212\u2013]/g, '-').replace(/X/g, 'x');
+    var sums = {}, term = /([+-]?)(\d+\.?\d*|\.\d+)?(x(?:\^(\d{1,2})(?!\d))?)?/y, first = true, m;
+    if (!text) return null;
+    while (term.lastIndex < text.length) {
+      m = term.exec(text);
+      if (!m || (!m[2] && !m[3]) || (!first && !m[1])) return null;
+      first = false;
+      var n = m[3] ? (m[4] ? +m[4] : 1) : 0;
+      sums[n] = (sums[n] || 0) + (m[1] === '-' ? -1 : 1) * (m[2] ? parseFloat(m[2]) : 1);
+    }
+    return sums;
+  }
+  function value(p, x) { var y = 0; for (var n in p) y += p[n] * Math.pow(x, n); return y; }
+  function show(p) {
+    var keys = Object.keys(p).map(Number).filter(function (n) { return Math.abs(p[n]) > 1e-12; }).sort(function (a, b) { return b - a; });
+    out.textContent = keys.length ? '' : '0';
+    keys.forEach(function (n, i) {
+      var c = p[n], a = String(+Math.abs(c).toPrecision(10));
+      out.append((i ? (c < 0 ? ' \u2212 ' : ' + ') : (c < 0 ? '\u2212' : '')) + (n && a === '1' ? '' : a) + (n ? 'x' : ''));
+      if (n > 1) { var s = document.createElement('sup'); s.textContent = n; out.append(s); }
+    });
+  }
+  // Frame the turning points of the curve.
+  function frame() {
+    var flat = [], last = 0, x, s, i;
+    for (i = -2000; i <= 2000; i++) { x = i / 100 + 0.0013; s = Math.sign(value(d, x)); if (s && last && s !== last) flat.push(x - 0.005); if (s) last = s; }
+    var lo = flat[0], hi = flat[flat.length - 1], mid = flat.length ? (lo + hi) / 2 : 0, half = flat.length > 1 ? (hi - lo) * (flat.length > 2 ? 0.72 : 1.12) : 2.5, ys = [];
+    if (flat.length > 1) ys = flat.map(function (x) { return value(f, x); });
+    if (!ys.length || Math.max.apply(0, ys) - Math.min.apply(0, ys) < 1e-9) {
+      ys = []; for (i = 0; i <= 100; i++) ys.push(value(f, mid + half * (i / 50 - 1)));
+      ys.sort(function (a, b) { return a - b; }); ys = [ys[0] === ys[100] ? ys[0] : ys[4], ys[96]];
+    }
+    var min = Math.min.apply(0, ys), max = Math.max.apply(0, ys);
+    view = { x: mid - half, w: 2 * half, y: (min + max) / 2, h: (max - min) * 1.7 || 2 };
+  }
+  function draw() {
+    var W = canvas.clientWidth, H = canvas.clientHeight, k = window.devicePixelRatio || 1, i;
+    if (!W || !view) return;
+    if (canvas.width !== Math.round(W * k) || canvas.height !== Math.round(H * k)) { canvas.width = Math.round(W * k); canvas.height = Math.round(H * k); }
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
+    function Y(y) { return H / 2 - (y - view.y) / view.h * H; }
+    function tangent(u) {
+      var x = view.x + u * view.w, y = Y(value(f, x)), m = -value(d, x) / view.h * H * view.w / W, l = 2 * (W + H) / Math.sqrt(1 + m * m);
+      if (!isFinite(y) || !isFinite(m)) return;
+      g.beginPath(); g.moveTo(u * W - l, y - m * l); g.lineTo(u * W + l, y + m * l); g.stroke();
+    }
+    g.strokeStyle = 'rgba(26,75,140,.3)'; g.lineWidth = 1;
+    for (i = 0; i <= LINES && i / LINES <= shown; i++) tangent(i / LINES);
+    g.strokeStyle = '#1a1a1a'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.beginPath();
+    for (i = 0; i <= 400 && i / 400 <= shown; i++) g.lineTo(i / 400 * W, Math.max(-1e4, Math.min(1e4, Y(value(f, view.x + i / 400 * view.w)))));
+    g.stroke();
+    g.strokeStyle = g.fillStyle = '#1a4b8c'; g.lineWidth = 3; tangent(at);
+    var x = view.x + at * view.w, y = Y(value(f, x));
+    g.beginPath(); g.arc(at * W, y, 7, 0, 7); g.fill();
+    var text = 'slope ' + String(+value(d, x).toFixed(1)).replace('-', '\u2212'), right = at > 0.75, up = (value(d, x) > 0) === right;
+    g.font = '17px Charter, "Bitstream Charter", Cambria, Georgia, serif'; g.textAlign = right ? 'right' : 'left';
+    var tx = at * W + (right ? -16 : 16), ty = Math.max(24, Math.min(H - 14, y + (up ? -18 : 32)));
+    g.lineWidth = 6; g.strokeStyle = '#fff'; g.strokeText(text, tx, ty); g.fillText(text, tx, ty);
+  }
+  function sweep() {
+    var id = ++run, t0 = 0;
+    if (still) { shown = 1; at = 0.36; draw(); return; }
+    shown = at = 0;
+    requestAnimationFrame(function tick(t) {
+      if (id !== run) return;
+      t0 = t0 || t; var u = (t - t0) / 2600, v = Math.min(1, Math.max(0, u - 1) * 2.4);
+      shown = Math.min(1, u); at = u < 1 ? u : 1 - 0.64 * v * v * (3 - 2 * v);
+      draw(); if (v < 1) requestAnimationFrame(tick);
+    });
+  }
+  function update() {
+    var p = parse(input.value); out.className = p ? '' : 'off';
+    if (!p) { out.textContent = input.value.trim() ? 'try something like 2x\u00b3 - x + 7' : ''; return false; }
+    f = p; d = {}; for (var n in p) if (+n) d[n - 1] = p[n] * n;
+    show(d); frame(); return true;
+  }
+  // Powers turn into superscripts while typing.
+  function tidy(text) { return text.replace(/(\^|[\u2070\u00b9\u00b2\u00b3\u2074-\u2079])(\d+)/g, function (m, a, b) { return (a === '^' ? '' : a) + b.split('').map(function (c) { return SUP[c]; }).join(''); }); }
+  input.addEventListener('input', function () {
+    var c = input.selectionStart, a = tidy(input.value.slice(0, c)), all = tidy(input.value);
+    if (all !== input.value) { input.value = all; input.setSelectionRange(a.length, a.length); }
+    if (update()) { run++; shown = 1; if (at > 0.95 || at < 0.05) at = 0.36; draw(); }
+  });
+  document.getElementById('another').addEventListener('click', function () { input.value = tidy(more[turn++ % more.length]); update(); sweep(); });
+  function point(e) { var b = canvas.getBoundingClientRect(); run++; shown = 1; at = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)); draw(); }
+  canvas.addEventListener('pointermove', point); canvas.addEventListener('pointerdown', point);
+  window.addEventListener('resize', draw);
+
+  update(); draw();
+  if (!still && window.IntersectionObserver) {
+    var seen = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { seen.disconnect(); sweep(); } }, { threshold: 0.4 });
+    seen.observe(canvas);
+  }
+})();
+
+// Thoughts people sent, one per line in thoughts.txt.
+fetch('thoughts.txt', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+  t.split('\n').forEach(function (line) {
+    line = line.trim(); if (!line || line[0] === '#') return;
+    var li = document.createElement('li'); li.textContent = line; document.querySelector('#thoughts ul').append(li);
+  });
+}).catch(function () {});
+</script>
 </body>
 </html>
