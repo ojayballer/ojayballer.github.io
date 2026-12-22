@@ -86,6 +86,7 @@ button { padding: 4px 0; border: 0; background: none; color: #1a4b8c; font: inhe
       <a href="https://x.com/ojbaby_11">X</a>
       <a href="https://linkedin.com/in/omojire-kuseju-159159357">LinkedIn</a>
       <a href="https://ojayballer.github.io/omojire-blog/">Blog</a>
+      <a href="mailto:omojiremurewa@gmail.com">Email</a>
     </nav>
     <p>I work on world models and model-based reinforcement learning. My long-term goal is to make world models useful in the real world, and for that they have to stay accurate through a long task.</p>
     <p>Right now I am studying why planning with a learned model breaks down over long horizons.</p>
@@ -139,28 +140,28 @@ button { padding: 4px 0; border: 0; background: none; color: #1a4b8c; font: inhe
 
   <div class="item">
     <h3>DreamerV3</h3>
-    <p>An agent that learns to play games by imagining what happens next.</p>
+    <p>An agent that learns to play games by imagining what happens next. It averages 14.8 points on MinAtar Breakout.</p>
     <div class="links"><a href="https://github.com/ojayballer/BeyondImagination">Code</a><a href="https://ojayballer.github.io/omojire-blog/dreamerv3.html">Notes</a></div>
     <img src="images/crafter.png" width="1520" height="720" loading="lazy" alt="The Crafter game world in daylight, with the player in a field of grass, trees and cows, and stone, lava and water at the edges">
   </div>
 
   <div class="item">
     <h3>sg3x</h3>
-    <p>A StyleGAN3 that studies cat photos like these and makes up new cats.</p>
+    <p>A StyleGAN3 that studies cat photos like these and makes up new cats. Its FID is 31.2.</p>
     <div class="links"><a href="https://github.com/ojayballer/sg3x">Code</a><a href="https://ojayballer.github.io/omojire-blog/sg3x.html">Notes</a></div>
     <img src="images/eyes.jpg" width="1540" height="610" loading="lazy" alt="Close-ups of the eyes of four cats">
   </div>
 
   <div class="item">
     <h3>vitrax</h3>
-    <p>A Vision Transformer. It cuts a picture into patches and works out what is in it.</p>
+    <p>A Vision Transformer. It cuts a picture into patches and works out what is in it. On Tiny ImageNet it picks the right one of 200 classes 21.8% of the time.</p>
     <div class="links"><a href="https://github.com/ojayballer/vitrax">Code</a></div>
     <img class="patches" src="images/patches.jpg" width="1006" height="473" loading="lazy" alt="A photo of an orange dahlia, and the same photo cut into a grid of 64 patches">
   </div>
 
   <div class="item">
     <h3>derivax</h3>
-    <p>A Transformer that picked up the rules of differentiation from examples.</p>
+    <p>A Transformer that picked up the rules of differentiation from examples. It gets 100% of linear polynomials right, 70% of quadratics and 34% of cubics.</p>
     <div class="links"><a href="https://github.com/ojayballer/derivax">Code</a></div>
     <form class="calc" onsubmit="return false">
       <div class="eq"><label for="poly">f(x) =</label><input id="poly" type="text" value="-3x³ + 4x² - 4" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
@@ -169,11 +170,17 @@ button { padding: 4px 0; border: 0; background: none; color: #1a4b8c; font: inhe
       <p class="hint">Type your own, or <button id="another" type="button">try another</button>.</p>
     </form>
   </div>
+
+  <div class="item">
+    <h3>ml-from-scratch-jax</h3>
+    <p>Regression, SVM, k-means, PCA, attention, Adam and other basics, each in its own file.</p>
+    <div class="links"><a href="https://github.com/ojayballer/ml-from-scratch-jax">Code</a></div>
+  </div>
 </section>
 
 <section id="thoughts">
   <p class="last"><a href="mailto:omojiremurewa@gmail.com?subject=A%20thought">Send me a thought</a></p>
-  <p class="hint">I share some of them here, without names.</p>
+  <p class="hint" hidden>I share some of them here, without names.</p>
   <ul></ul>
 </section>
 </main>
@@ -441,6 +448,7 @@ fetch('thoughts.txt', { cache: 'no-cache' }).then(function (r) { return r.ok ? r
   t.split('\n').forEach(function (line) {
     line = line.trim(); if (!line || line[0] === '#') return;
     var li = document.createElement('li'); li.textContent = line; document.querySelector('#thoughts ul').append(li);
+    document.querySelector('#thoughts .hint').hidden = false;
   });
 }).catch(function () {});
 </script>
